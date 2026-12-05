@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swift Evolution Timeline — Language Revision History</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        swift: {
+                            50: '#fff5f2',
+                            100: '#ffe8e1',
+                            200: '#ffd5c8',
+                            300: '#ffb7a1',
+                            400: '#ff8c6b',
+                            500: '#fa6432',
+                            600: '#f05138',
+                            700: '#c7381f',
+                            800: '#a4301d',
+                            900: '#872c1e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for sleek look */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(156, 163, 175, 0.7);
+        }
+        .timeline-line {
+            background: linear-gradient(180deg, #F05138 0%, #FF8C6B 50%, #94a3b8 100%);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 antialiased min-h-screen flex flex-col">
+
+    <!-- Top Navigation / Header -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-white/80 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Brand -->
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#F05138] to-[#FF8A00] flex items-center justify-center text-white shadow-md shadow-orange-500/20">
+                    <!-- Swift Bird SVG -->
+                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M21.985 16.584c-.019-.039-.04-.077-.061-.116-.447-.838-1.454-2.16-3.196-3.326.866-2.435.512-5.46-1.298-8.215 0 0 1.055 2.753.394 5.291-1.693-1.158-3.832-2.751-6.235-4.961-.35-.322-.689-.646-1.015-.972 1.198 1.695 2.665 3.311 4.132 4.661-1.787-1.031-4.513-2.927-7.145-5.647.274.514.623 1.077 1.036 1.669 1.663 2.381 3.927 4.656 6.086 6.322-2.466-.865-5.388-2.487-8.194-5.115.657 1.24 1.667 2.573 2.976 3.837 1.999 1.93 4.38 3.413 6.531 4.262-2.404.937-5.588.859-8.826-.733-1.26-.62-2.369-1.425-3.308-2.345.774 1.653 2.138 3.315 4.028 4.652 3.633 2.569 8.151 3.196 11.66 1.72 1.297-.546 2.371-1.309 3.218-2.201.997.454 2.094 1.199 2.742 2.275.158.263.368.187.386-.058.081-1.104-.353-2.507-.912-3.683z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg tracking-tight leading-none">Swift Evolution</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Document Revision History (v1.0 – v6.4)</p>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <a href="https://docs.swift.org/latest/documentation/the-swift-programming-language/revisionhistory/" target="_blank" rel="noopener noreferrer" class="hidden md:inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors">
+                    <span>Official Docs</span>
+                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </a>
+                <button id="themeToggle" aria-label="Toggle dark mode" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors">
+                    <i data-lucide="moon" class="w-4 h-4 hidden dark:block"></i>
+                    <i data-lucide="sun" class="w-4 h-4 block dark:hidden"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero & Filter Dashboard -->
+    <section class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 pt-8 pb-6 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-5xl mx-auto">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+                <div class="max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-semibold bg-orange-50 text-[#F05138] dark:bg-orange-950/50 dark:text-orange-400 border border-orange-200/60 dark:border-orange-800/40 mb-3">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#F05138] animate-pulse"></span>
+                        2014 — 2026 Release Chronicles
+                    </div>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                        The Evolution of Swift
+                    </h2>
+                    <p class="mt-2.5 text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+                        A chronological vertical breakdown of every major release from <em>The Swift Programming Language</em> revision history—highlighting newly <span class="text-emerald-600 dark:text-emerald-400 font-medium">added</span> features, <span class="text-sky-600 dark:text-sky-400 font-medium">improved</span> capabilities, and <span class="text-rose-600 dark:text-rose-400 font-medium">removed/deprecated</span> syntax.
+                    </p>
+                </div>
+
+                <!-- Summary Metrics -->
+                <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 text-center">
+                        <div id="statReleases" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">24</div>
+                        <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider mt-0.5">Releases</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/40 text-center">
+                        <div id="statAdded" class="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400">0</div>
+                        <div class="text-[11px] font-medium text-emerald-700/80 dark:text-emerald-400/80 uppercase tracking-wider mt-0.5">Added</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-sky-50/60 dark:bg-sky-950/30 border border-sky-200/70 dark:border-sky-800/40 text-center">
+                        <div id="statImproved" class="text-xl sm:text-2xl font-bold text-sky-600 dark:text-sky-400">0</div>
+                        <div class="text-[11px] font-medium text-sky-700/80 dark:text-sky-400/80 uppercase tracking-wider mt-0.5">Improved</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Filter & Search Bar -->
+            <div class="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800">
+                <!-- Category Filter Pills -->
+                <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by change type">
+                    <button data-filter="all" class="filter-btn active px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-sm">
+                        All Changes
+                    </button>
+                    <button data-filter="added" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-slate-100 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-emerald-950/60 dark:hover:text-emerald-400 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        Added
+                    </button>
+                    <button data-filter="improved" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-slate-100 text-slate-700 hover:bg-sky-50 hover:text-sky-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-sky-950/60 dark:hover:text-sky-400 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                        Improved
+                    </button>
+                    <button data-filter="removed" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-rose-950/60 dark:hover:text-rose-400 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                        Deleted / Deprecated
+                    </button>
+                </div>
+
+                <!-- Era Quick Jump & Search -->
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <select id="eraFilter" aria-label="Filter by Swift Era" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#F05138]">
+                        <option value="all">All Major Eras (Swift 1 – 6)</option>
+                        <option value="6">Swift 6.x Era (2024–2026)</option>
+                        <option value="5">Swift 5.x Era (2019–2024)</option>
+                        <option value="4">Swift 4.x Era (2017–2018)</option>
+                        <option value="3">Swift 3.x Era (2016–2017)</option>
+                        <option value="2">Swift 2.x Era (2015–2016)</option>
+                        <option value="1">Swift 1.x Era (2014–2015)</option>
+                    </select>
+
+                    <div class="relative flex-1 sm:w-64">
+                        <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input id="searchInput" type="text" placeholder="Search actors, macros, ARC, ++..." class="w-full pl-8 pr-8 py-1.5 rounded-lg text-xs bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#F05138]">
+                        <button id="clearSearch" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Vertical Timeline Container -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden text-center py-16 px-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto mb-3 text-slate-400">
+                <i data-lucide="search-x" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-base font-semibold text-slate-900 dark:text-white">No matching Swift revisions found</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Try clearing your search term or switching back to "All Changes".</p>
+            <button id="resetFiltersBtn" class="mt-4 px-4 py-2 rounded-lg text-xs font-semibold bg-[#F05138] text-white hover:bg-[#d9432b] transition-colors">
+                Reset All Filters
+            </button>
+        </div>
+
+        <!-- Vertical Timeline -->
+        <div id="timelineContainer" class="relative">
+            <!-- Continuous Vertical Spine -->
+            <div class="absolute left-4 sm:left-36 top-2 bottom-2 w-0.5 timeline-line rounded-full" aria-hidden="true"></div>
+
+            <!-- Timeline Items Injected Here -->
+            <div id="timelineList" class="space-y-8"></div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-6 px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500 dark:text-slate-400">
+        <p>Compiled from <a href="https://docs.swift.org/latest/documentation/the-swift-programming-language/revisionhistory/" target="_blank" rel="noopener noreferrer" class="text-[#F05138] hover:underline font-medium">The Swift Programming Language — Document Revision History</a>.</p>
+    </footer>
+
+    <script>
+        // Comprehensive dataset derived from The Swift Programming Language Revision History
+        const swiftTimelineData = [
+            {
+                version: "Swift 6.4",
+                era: "6",
+                date: "2026-09-14",
+                badge: "Latest Release",
+                headline: "Body Macros, Raw Identifiers & Superclass Protocol Rules",
+                added: [
+                    "Body macros documentation added to the Attached Macros section.",
+                    "Raw identifiers syntax and usage rules added to the Identifiers section.",
+                    "Protocols with superclass requirements documented under Class-Only Protocols."
+                ],
+                improved: [
+                    "Clarified protocol composition and class-bound inheritance constraints."
+                ],
+                removed: []
+            },
+            {
+                version: "Swift 6.3",
+                era: "6",
+                date: "2026-03-23",
+                badge: "Point Release",
+                headline: "Language Refinements & Documentation Corrections",
+                added: [
+                    "Minor language additions and edge-case clarifications across core chapters."
+                ],
+                improved: [
+                    "Editorial corrections and accuracy improvements throughout The Swift Programming Language."
+                ],
+                removed: []
+            },
+            {
+                version: "Swift 6.2.3",
+                era: "6",
+                date: "2025-12-12",
+                badge: "Patch Release",
+                headline: "Module Definition Exporting",
+                added: [
+                    "Export section documenting how to export definitions to client modules."
+                ],
+                improved: [],
+                removed: []
+            },
+            {
+                version: "Swift 6.2.1",
+                era: "6",
+                date: "2025-11-03",
+                badge: "Patch Release",
+                headline: "Integer Generic Parameters",
+                added: [
+                    "Integer Generic Parameters section covering generic parameters that carry a numeric value."
+                ],
+                improved: [
+                    "Guidance on choosing between integers and floating-point numbers in The Basics."
+                ],
+                removed: []
+            },
+            {
+                version: "Swift 6.2",
+                era: "6",
+                date: "2025-09-15",
+                badge: "Minor Release",
+                headline: "Implicit Conformance, Isolation Controls & Memory Safety",
+                added: [
+                    "Memory Safety section detailing memory corruption and race issues Swift prevents.",
+                    "Patterns section covering the concise `if case` pattern-matching syntax.",
+                    "Implicit Conformance to a Protocol & Implicit Constraints sections for common protocols.",
+                    "Detailed MainActor, isolation, and global actors guidance in the Concurrency chapter."
+                ],
+                improved: [
+                    "Ability to suppress implicit protocol conformance when needed."
+                ],
+                removed: []
+            },
+            {
+                version: "Swift 6.1",
+                era: "6",
+                date: "2025-03-31",
+                badge: "Minor Release",
+                headline: "Opaque Parameter Types & Availability Enhancements",
+                added: [
+                    "Opaque Parameter Types section explaining `some` as lightweight generic parameter syntax.",
+                    "`noasync` argument documentation in the `@available` attribute section."
+                ],
+                improved: [],
+                removed: []
+            },
+            {
+                version: "Swift 6.0",
+                era: "6",
+                date: "2024-09-23",
+                badge: "Major Release",
+                headline: "Strict Concurrency, Typed Throws & Package Access Control",
+                added: [
+                    "`@preconcurrency` section for migrating incrementally to strict concurrency checking.",
+                    "Specifying the Error Type (Typed Throws) for throwing errors of a concrete type.",
+                    "`package` access level in the Access Control chapter for multi-target Swift packages."
+                ],
+                improved: [
+                    "Macro-Expansion Expressions: any macro can now serve as a default parameter value."
+                ],
+                removed: [
+                    "Data-race unsafe patterns flagged as compile-time errors under Swift 6 language mode."
+                ]
+            },
+            {
+                version: "Swift 5.10",
+                era: "5",
+                date: "2024-03-05",
+                badge: "Minor Release",
+                headline: "Nested Protocols & Full Data-Race Isolation",
+                added: [
+                    "Nested protocols documentation within the Delegation section."
+                ],
+                improved: [
+                    "Complete data-race safety enforcement across all concurrency boundaries."
+                ],
+                removed: [
+                    "Deprecated `@UIApplicationMain` and `@NSApplicationMain` in favor of `@main`."
+                ]
+            },
+            {
+                version: "Swift 5.9.2",
+                era: "5",
+                date: "2023-12-11",
+                badge: "Patch Release",
+                headline: "Ownership Modifiers & Back Deployment",
+                added: [
+                    "`borrowing` and `consuming` ownership modifiers in Parameter Modifiers.",
+                    "`@backDeployed` attribute section for back-deploying APIs to older OS versions.",
+                    "Implementing macros inside an existing Swift package guide."
+                ],
+                improved: [
+                    "Setting a constant's value after declaration in Declaring Constants and Variables.",
+                    "Expanded coverage of Tasks, Task Groups, and Task Cancellation."
+                ],
+                removed: [
+                    "Conformance macros replaced by Extension macros in attached macro declarations."
+                ]
+            },
+            {
+                version: "Swift 5.9",
+                era: "5",
+                date: "2023-09-18",
+                badge: "Minor Release",
+                headline: "Compile-Time Macros, if/switch Expressions & visionOS",
+                added: [
+                    "Macros chapter introducing compile-time code generation (`#freestanding` and `@attached`).",
+                    "`if` and `switch` expressions for returning values directly from conditional branches.",
+                    "`visionOS` platform target added to `@available` and `#if os(...)` blocks.",
+                    "`buildPartialBlock(first:)` and `buildPartialBlock(accumulated:next:)` in Result Builders."
+                ],
+                improved: [
+                    "Expanded discussion of Optionals, Boxed Protocol Types, and Swift Tour concurrency."
+                ],
+                removed: []
+            },
+            {
+                version: "Swift 5.8",
+                era: "5",
+                date: "2023-03-30",
+                badge: "Minor Release",
+                headline: "Swift-DocC Adoption & Deferred Actions",
+                added: [
+                    "Deferred Actions section demonstrating `defer` outside of error-handling scopes."
+                ],
+                improved: [
+                    "Adopted Swift-DocC for official book publication and interactive navigation."
+                ],
+                removed: []
+            },
+            {
+                version: "Swift 5.7",
+                era: "5",
+                date: "2022-09-12",
+                badge: "Minor Release",
+                headline: "Regex Literals, Sendable & Shorthand Optional Binding",
+                added: [
+                    "Regular Expression Literals (`/regex/`) for compile-time checked pattern matching.",
+                    "`Sendable` types, `@Sendable` closures, and `@unchecked Sendable` for safe concurrency.",
+                    "Shorthand `if let x` and `guard let x` optional unwrapping syntax.",
+                    "`#unavailable` condition for checking API unavailability."
+                ],
+                improved: [
+                    "Lightweight existential `any` and primary associated types ergonomics."
+                ],
+                removed: []
+            },
+            {
+                version: "Swift 5.6",
+                era: "5",
+                date: "2022-03-14",
+                badge: "Minor Release",
+                headline: "Postfix #if Compilation & Existential any",
+                added: [
+                    "Support for `#if` conditional compilation around chained method calls and postfix expressions."
+                ],
+                improved: [
+                    "Refreshed visual styling of diagrams and figures across all chapters."
+                ],
+                removed: []
+            },
+            {
+                version: "Swift 5.5",
+                era: "5",
+                date: "2021-09-20",
+                badge: "Landmark Release",
+                headline: "Structured Concurrency: async/await, Tasks & Actors",
+                added: [
+                    "Concurrency chapter introducing `async`/`await`, `Task`, `TaskGroup`, and `AsyncSequence`.",
+                    "`actor` declarations and actor isolation to protect mutable state."
+                ],
+                improved: [
+                    "Identifiers starting with an underscore (`_`) clarified in Lexical Structure."
+                ],
+                removed: []
+            },
+            {
+                version: "Swift 5.4",
+                era: "5",
+                date: "2021-04-26",
+                badge: "Minor Release",
+                headline: "Result Builders & Multiple Variadic Parameters",
+                added: [
+                    "Result Builders (`@resultBuilder`) powering declarative DSLs like SwiftUI.",
+                    "Implicit conversion of `in-out` parameters to unsafe pointers in function calls."
+                ],
+                improved: [
+                    "Functions and subscripts can now accept multiple variadic parameters.",
+                    "Implicit member expressions can now be chained together (e.g., `.default.bold`)."
+                ],
+                removed: []
+            },
+            {
+                version: "Swift 5.3",
+                era: "5",
+                date: "2020-09-16",
+                badge: "Minor Release",
+                headline: "Multiple Trailing Closures, @main & Contextual Where",
+                added: [
+                    "Multiple trailing closures syntax for cleaner multi-callback APIs.",
+                    "`@main` attribute for designating type-based program entry points.",
+                    "Contextual `where` clauses on generic declarations and extensions.",
+                    "Synthesized `Comparable` conformance for enumerations without raw values.",
+                    "Unowned optional references and `#filePath` literal expression."
+                ],
+                improved: [
+                    "Implicit `self` allowed in escaping closures when `self` is a value type or explicitly captured.",
+                    "`catch` clauses can match multiple comma-separated error patterns.",
+                    "`lazy` properties can now define `willSet` and `didSet` property observers."
+                ],
+                removed: []
+            },
+            {
+                version: "Swift 5.2",
+                era: "5",
+                date: "2020-03-24",
+                badge: "Minor Release",
+                headline: "Callable Values (callAsFunction) & Key Path Expressions",
+                added: [
+                    "`callAsFunction` methods allowing instances of structs, classes, and enums to be called like functions.",
+                    "Passing Key Path expressions (`\\Root.value`) directly as `(Root) -> Value` functions."
+                ],
+                improved: [
+                    "Subscripts now support parameters with default values.",
+                    "`Self` can be used in a broader set of class, struct, and enum contexts."
+                ],
+                removed: []
+            },
+            {
+                version: "Swift 5.1",
+                era: "5",
+                date: "2019-09-10",
+                badge: "Minor Release",
+                headline: "Opaque Return Types (some), Property Wrappers & Module Stability",
+                added: [
+                    "Opaque Return Types (`some Protocol`) hiding concrete return types while preserving identity.",
+                    "Property Wrappers (`@propertyWrapper`) for reusable property storage behaviors.",
+                    "Implicit `return` in single-expression functions, getters, and closures.",
+                    "Synthesized memberwise initializers with default parameter values for structs."
+                ],
+                improved: [
+                    "Dynamic member lookup extended to key paths (`@dynamicMemberLookup`)."
+                ],
+                removed: []
+            },
+            {
+                version: "Swift 5.0",
+                era: "5",
+                date: "2019-03-25",
+                badge: "Major Release",
+                headline: "ABI Stability, Raw Strings & @unknown default",
+                added: [
+                    "Extended String Delimiters (`#\"...\"#`) for raw strings without backslash escaping.",
+                    "`@unknown default` switch case attribute for handling future enum cases safely.",
+                    "Dynamic callable types (`@dynamicCallable`) for Python/JS interoperability."
+                ],
+                improved: [
+                    "ABI Stability on Apple platforms—Swift runtime embedded directly in the OS.",
+                    "Exclusive memory access enforced at runtime by default in release builds."
+                ],
+                removed: []
+            },
+            {
+                version: "Swift 4.2",
+                era: "4",
+                date: "2018-09-17",
+                badge: "Minor Release",
+                headline: "CaseIterable, Dynamic Member Lookup & In-Place Randomness",
+                added: [
+                    "`CaseIterable` protocol with compiler-synthesized `allCases` collection.",
+                    "`@dynamicMemberLookup` attribute for dot-syntax subscripting.",
+                    "`#warning` and `#error` compile-time diagnostic directives.",
+                    "`@inlinable` and `@usableFromInline` attributes for cross-module optimization."
+                ],
+                improved: [
+                    "Unified, cryptographically secure random number generation APIs (`Int.random(in:)`)."
+                ],
+                removed: []
+            },
+            {
+                version: "Swift 4.0",
+                era: "4",
+                date: "2017-09-20",
+                badge: "Major Release",
+                headline: "Codable, Multi-Line Strings, Key Paths & One-Sided Ranges",
+                added: [
+                    "Multi-line string literals (`\"\"\"...\"\"\"`).",
+                    "Smart Key-Path Expressions (`\\Type.property`).",
+                    "One-sided ranges (`a...`, `...b`, `..<b`) and `String` as a `Collection` again.",
+                    "`canImport()` and `targetEnvironment()` conditional compilation checks.",
+                    "Protocol-oriented `Codable` (`Encodable` & `Decodable`) archival."
+                ],
+                improved: [
+                    "Exclusive access to memory model introduced in the Memory Safety chapter.",
+                    "`private` declarations accessible within extensions of the same type in the same file."
+                ],
+                removed: []
+            },
+            {
+                version: "Swift 3.0",
+                era: "3",
+                date: "2016-09-13",
+                badge: "Major Breaking Release",
+                headline: "Grand Renaming, Swift API Design Guidelines & Modern Syntax",
+                added: [
+                    "`fileprivate` and `open` access control levels.",
+                    "Error handling updates and `Never` uninhabited return type.",
+                    "Implicitly unwrapped optionals redesigned as `T?` with `@_autounwrapped` semantics."
+                ],
+                improved: [
+                    "Consistent first-argument labels across all Swift functions and methods.",
+                    "Modernized Grand Central Dispatch (GCD) and Core Graphics C-API imports."
+                ],
+                removed: [
+                    "Removed `++` and `--` increment/decrement operators.",
+                    "Removed C-style `for (var i = 0; i < n; i++)` loops.",
+                    "Removed `var` in function parameters and tuple splat syntax in function calls.",
+                    "Removed currying function declaration syntax."
+                ]
+            },
+            {
+                version: "Swift 2.0 – 2.2",
+                era: "2",
+                date: "2015-09-16",
+                badge: "Major Release",
+                headline: "Error Handling (do-try-catch), guard, Protocol Extensions & Open Source",
+                added: [
+                    "Native error handling with `ErrorType`, `throws`, `try`, `do-catch`, and `defer`.",
+                    "`guard` early-exit statement and `#available` API availability checking.",
+                    "Protocol Extensions enabling Protocol-Oriented Programming (POP).",
+                    "`#selector` expression (Swift 2.2) replacing stringly-typed selectors."
+                ],
+                improved: [
+                    "Swift became open source (December 2015) with Linux support.",
+                    "`println()` unified into `print()`."
+                ],
+                removed: [
+                    "Deprecated `++`, `--`, and C-style `for` loops in Swift 2.2 ahead of Swift 3 removal.",
+                    "Removed `do-while` loop in favor of `repeat-while`."
+                ]
+            },
+            {
+                version: "Swift 1.0 – 1.2",
+                era: "1",
+                date: "2014-09-09",
+                badge: "Genesis Release",
+                headline: "Initial Public Release: Optionals, ARC, Generics & Native Set",
+                added: [
+                    "Initial Swift 1.0 release with type safety, Optionals, ARC, Closures, and Generics.",
+                    "Native `Set` collection type and `if let` pyramid-of-doom flattening (Swift 1.2).",
+                    "`as!` failable downcast operator and `@noescape` closure attribute (Swift 1.2)."
+                ],
+                improved: [
+                    "Incremental compilation and faster `String` bridging in Swift 1.2."
+                ],
+                removed: [
+                    "Removed implicit `NSString` to `String` bridging in Swift 1.2 (explicit `as` required)."
+                ]
+            }
+        ];
+
+        // DOM Elements
+        const timelineList = document.getElementById('timelineList');
+        const emptyState = document.getElementById('emptyState');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const eraFilter = document.getElementById('eraFilter');
+        const searchInput = document.getElementById('searchInput');
+        const clearSearch = document.getElementById('clearSearch');
+        const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+        const themeToggle = document.getElementById('themeToggle');
+
+        // State
+        let activeTypeFilter = 'all';
+        let activeEraFilter = 'all';
+        let searchQuery = '';
+
+        // Initialize Stats
+        function computeStats() {
+            let totalAdded = 0;
+            let totalImproved = 0;
+            swiftTimelineData.forEach(item => {
+                totalAdded += item.added.length;
+                totalImproved += item.improved.length;
+            });
+            document.getElementById('statReleases').textContent = swiftTimelineData.length;
+            document.getElementById('statAdded').textContent = totalAdded;
+            document.getElementById('statImproved').textContent = totalImproved;
+        }
+
+        // Format inline backticks into sleek code pills
+        function formatText(text) {
+            return text.replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 mx-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[#F05138] dark:text-orange-400 font-mono text-[11px] font-medium border border-slate-200/70 dark:border-slate-700/70">$1</code>');
+        }
+
+        // Render Timeline
+        function renderTimeline() {
+            const q = searchQuery.trim().toLowerCase();
+            timelineList.innerHTML = '';
+            let visibleCount = 0;
+
+            swiftTimelineData.forEach((release, index) => {
+                // Filter by Era
+                if (activeEraFilter !== 'all' && release.era !== activeEraFilter) {
+                    return;
+                }
+
+                // Filter items inside each category by search query
+                const matchText = (str) => str.toLowerCase().includes(q);
+                const versionMatches = q === '' || matchText(release.version) || matchText(release.headline) || matchText(release.date);
+
+                const filteredAdded = (activeTypeFilter === 'all' || activeTypeFilter === 'added')
+                    ? release.added.filter(item => versionMatches || matchText(item))
+                    : [];
+                const filteredImproved = (activeTypeFilter === 'all' || activeTypeFilter === 'improved')
+                    ? release.improved.filter(item => versionMatches || matchText(item))
+                    : [];
+                const filteredRemoved = (activeTypeFilter === 'all' || activeTypeFilter === 'removed')
+                    ? release.removed.filter(item => versionMatches || matchText(item))
+                    : [];
+
+                const hasAnyItems = filteredAdded.length > 0 || filteredImproved.length > 0 || filteredRemoved.length > 0;
+                if (!hasAnyItems) {
+                    return;
+                }
+
+                visibleCount++;
+
+                // Determine dot accent color based on major/minor release
+                const isMajor = release.version.endsWith('.0') || release.version.includes('2.0') || release.version.includes('1.0');
+                const dotClass = index === 0
+                    ? 'bg-[#F05138] ring-4 ring-orange-500/25 scale-110'
+                    : isMajor
+                        ? 'bg-[#F05138] ring-4 ring-white dark:ring-slate-950'
+                        : 'bg-slate-400 dark:bg-slate-600 ring-4 ring-white dark:ring-slate-950';
+
+                const card = document.createElement('article');
+                card.className = 'relative pl-11 sm:pl-44 group transition-all';
+
+                card.innerHTML = `
+                    <!-- Left Date Column (Desktop) -->
+                    <div class="hidden sm:flex flex-col items-end w-28 absolute left-0 top-1 text-right pr-2">
+                        <span class="font-mono text-xs font-semibold text-slate-800 dark:text-slate-200">${release.date}</span>
+                        <span class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">${release.badge}</span>
+                    </div>
+
+                    <!-- Timeline Node Dot -->
+                    <div class="absolute left-[11px] sm:left-[139px] top-2 w-3 h-3 rounded-full ${dotClass} transition-transform duration-200 group-hover:scale-125 z-10"></div>
+
+                    <!-- Release Card -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-sm hover:shadow-md hover:border-orange-300/70 dark:hover:border-orange-800/60 transition-all">
+                        <!-- Card Header -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-slate-100 dark:border-slate-800/80">
+                            <div class="flex items-center gap-2.5">
+                                <span class="px-2.5 py-1 rounded-lg font-mono text-xs sm:text-sm font-bold bg-gradient-to-r from-[#F05138] to-[#FF7A45] text-white shadow-sm">
+                                    ${release.version}
+                                </span>
+                                <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white tracking-tight">
+                                    ${release.headline}
+                                </h3>
+                            </div>
+                            <!-- Mobile Date Badge -->
+                            <div class="flex sm:hidden items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-mono">
+                                <span>${release.date}</span>
+                                <span>•</span>
+                                <span>${release.badge}</span>
+                            </div>
+                        </div>
+
+                        <!-- Categorized Changes Grid -->
+                        <div class="mt-4 space-y-4">
+                            ${filteredAdded.length > 0 ? `
+                                <div>
+                                    <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-2">
+                                        <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                                        <span>Added (${filteredAdded.length})</span>
+                                    </div>
+                                    <ul class="space-y-1.5">
+                                        ${filteredAdded.map(item => `
+                                            <li class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mt-2 shrink-0"></span>
+                                                <span>${formatText(item)}</span>
+                                            </li>
+                                        `).join('')}
+                                    </ul>
+                                </div>
+                            ` : ''}
+
+                            ${filteredImproved.length > 0 ? `
+                                <div>
+                                    <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400 mb-2">
+                                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                                        <span>Improved & Updated (${filteredImproved.length})</span>
+                                    </div>
+                                    <ul class="space-y-1.5">
+                                        ${filteredImproved.map(item => `
+                                            <li class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-sky-500 mt-2 shrink-0"></span>
+                                                <span>${formatText(item)}</span>
+                                            </li>
+                                        `).join('')}
+                                    </ul>
+                                </div>
+                            ` : ''}
+
+                            ${filteredRemoved.length > 0 ? `
+                                <div>
+                                    <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400 mb-2">
+                                        <i data-lucide="minus-circle" class="w-3.5 h-3.5"></i>
+                                        <span>Deleted / Deprecated (${filteredRemoved.length})</span>
+                                    </div>
+                                    <ul class="space-y-1.5">
+                                        ${filteredRemoved.map(item => `
+                                            <li class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-rose-500 mt-2 shrink-0"></span>
+                                                <span>${formatText(item)}</span>
+                                            </li>
+                                        `).join('')}
+                                    </ul>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+
+                timelineList.appendChild(card);
+            });
+
+            // Toggle Empty State
+            if (visibleCount === 0) {
+                emptyState.classList.remove('hidden');
+                timelineList.classList.add('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                timelineList.classList.remove('hidden');
+            }
+
+            // Re-render Lucide icons for dynamically injected elements
+            lucide.createIcons();
+        }
+
+        // Event Listeners for Type Filter Buttons
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => {
+                    b.classList.remove('active', 'bg-slate-900', 'text-white', 'dark:bg-white', 'dark:text-slate-900', 'shadow-sm');
+                    b.classList.add('bg-slate-100', 'text-slate-700', 'dark:bg-slate-800', 'dark:text-slate-300');
+                });
+                btn.classList.add('active', 'bg-slate-900', 'text-white', 'dark:bg-white', 'dark:text-slate-900', 'shadow-sm');
+                btn.classList.remove('bg-slate-100', 'text-slate-700', 'dark:bg-slate-800', 'dark:text-slate-300');
+
+                activeTypeFilter = btn.dataset.filter;
+                renderTimeline();
+            });
+        });
+
+        // Era Filter Listener
+        eraFilter.addEventListener('change', (e) => {
+            activeEraFilter = e.target.value;
+            renderTimeline();
+        });
+
+        // Search Input Listener
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            clearSearch.classList.toggle('hidden', searchQuery.length === 0);
+            renderTimeline();
+        });
+
+        clearSearch.addEventListener('click', () => {
+            searchInput.value = '';
+            searchQuery = '';
+            clearSearch.classList.add('hidden');
+            renderTimeline();
+        });
+
+        resetFiltersBtn.addEventListener('click', () => {
+            activeTypeFilter = 'all';
+            activeEraFilter = 'all';
+            searchQuery = '';
+            searchInput.value = '';
+            eraFilter.value = 'all';
+            clearSearch.classList.add('hidden');
+            filterBtns[0].click();
+        });
+
+        // Dark Mode Toggle (defaults to system preference)
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        themeToggle.addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+        });
+
+        // Initial Render
+        computeStats();
+        renderTimeline();
+    </script>
+</body>
+</html>
