@@ -9,6 +9,8 @@ focused algorithm references, and XCTest coverage.
 - **Sorting:** comparison, distribution, hybrid, network, recursive, and esoteric sorting
 - **Searching:** array, graph, pathfinding, game-tree, local, metaheuristic, string, and
   quantum-inspired searching
+- **Bit manipulation:** bit tests and updates, set-bit counting, XOR-based unique lookup,
+  and bit reversal
 - **Graphs:** traversal, connectivity, cycles, shortest paths, spanning forests, bridges,
   and articulation points
 - **Strings:** palindromes, anagrams, substring search, edit distance, KMP, and run-length
@@ -22,12 +24,14 @@ focused algorithm references, and XCTest coverage.
 Algorithm/
   Sort.swift
   Search.swift
+  BitManipulation.swift
   Graph.swift
   String.swift
   Tree.swift
   Docs/
     SortingAlgorithms.md
     SearchingAlgorithms.md
+    BitManipulationAlgorithms.md
     GraphAlgorithms.md
     StringAlgorithms.md
     TreeAlgorithms.md
@@ -43,6 +47,7 @@ Package.swift
 
 - [Sorting algorithms](Algorithm/Docs/SortingAlgorithms.md)
 - [Searching algorithms](Algorithm/Docs/SearchingAlgorithms.md)
+- [Bit manipulation algorithms](Algorithm/Docs/BitManipulationAlgorithms.md)
 - [Graph algorithms](Algorithm/Docs/GraphAlgorithms.md)
 - [String algorithms](Algorithm/Docs/StringAlgorithms.md)
 - [Tree algorithms](Algorithm/Docs/TreeAlgorithms.md)
